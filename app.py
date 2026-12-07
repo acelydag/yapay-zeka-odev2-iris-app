@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import math
+import random
 
 import joblib
 import pandas as pd
@@ -531,6 +532,46 @@ def init_state(metadata: dict) -> None:
         st.session_state["last_result"] = None
 
 
+INVALID_SCENARIOS = [
+    {
+        "sepal length (cm)": "-3.2",
+        "sepal width (cm)": "abc",
+        "petal length (cm)": "",
+        "petal width (cm)": "99.5",
+    },
+    {
+        "sepal length (cm)": "",
+        "sepal width (cm)": "",
+        "petal length (cm)": "",
+        "petal width (cm)": "",
+    },
+    {
+        "sepal length (cm)": "0",
+        "sepal width (cm)": "25.4",
+        "petal length (cm)": "-1.5",
+        "petal width (cm)": "0.01",
+    },
+    {
+        "sepal length (cm)": "beş",
+        "sepal width (cm)": "3..4",
+        "petal length (cm)": "??",
+        "petal width (cm)": "-0.4",
+    },
+]
+
+
+def pick_next_sample(pool_key: str, pool: list[dict[str, str | float]]) -> dict[str, str | float]:
+    """Aynı butona her tıklandığında bir öncekinden farklı gerçekçi bir örnek seçer."""
+    if len(pool) <= 1:
+        return pool[0]
+    last_key = f"_last_idx_{pool_key}"
+    last_idx = st.session_state.get(last_key, -1)
+    candidates = [i for i in range(len(pool)) if i != last_idx]
+    chosen_idx = random.choice(candidates)
+    st.session_state[last_key] = chosen_idx
+    return pool[chosen_idx]
+
+
 def set_example(values: dict[str, str | float]) -> None:
     for feat in FEATURE_CONFIG:
         st.session_state[feat["state_key"]] = str(values[feat["key"]])
@@ -583,31 +624,27 @@ def main() -> None:
         with left_col:
             # Hızlı örnek çipleri (2 satırlı kompakt düzen)
             st.markdown('<div class="section-kicker">Hızlı Test Örnekleri</div>', unsafe_allow_html=True)
+            sample_pools = metadata.get("sample_pools") or {
+                k: [v] for k, v in metadata["sample_examples"].items()
+            }
             r1 = st.columns(3)
             with r1[0]:
                 if st.button("Setosa", width="stretch"):
-                    set_example(metadata["sample_examples"]["setosa"])
+                    set_example(pick_next_sample("setosa", sample_pools["setosa"]))
                     st.rerun()
             with r1[1]:
                 if st.button("Versicolor", width="stretch"):
-                    set_example(metadata["sample_examples"]["versicolor"])
+                    set_example(pick_next_sample("versicolor", sample_pools["versicolor"]))
                     st.rerun()
             with r1[2]:
                 if st.button("Virginica", width="stretch"):
-                    set_example(metadata["sample_examples"]["virginica"])
+                    set_example(pick_next_sample("virginica", sample_pools["virginica"]))
                     st.rerun()
 
             r2 = st.columns(2)
             with r2[0]:
                 if st.button("Hatalı Girdi Dene", width="stretch"):
-                    set_example(
-                        {
-                            "sepal length (cm)": "-3.2",
-                            "sepal width (cm)": "abc",
-                            "petal length (cm)": "",
-                            "petal width (cm)": "99.5",
-                        }
-                    )
+                    set_example(pick_next_sample("invalid", INVALID_SCENARIOS))
                     st.rerun()
             with r2[1]:
                 if st.button("Alanları Temizle", width="stretch"):

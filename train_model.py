@@ -99,14 +99,39 @@ def train_and_save() -> dict:
             "std": round(float(X[col].std()), 2),
         }
 
-    # Örnek sınıflar (arayüzde hızlı test butonları için)
+    # Örnek sınıflar (arayüzde her tıklamada farklı ama sınıfa özgü gerçekçi örnekler için)
     sample_examples = {}
+    sample_pools = {}
     for idx, cls_name in enumerate(target_names):
         cls_rows = X[y == idx]
         median_row = cls_rows.median()
         sample_examples[cls_name] = {
             col: round(float(median_row[col]), 2) for col in feature_names
         }
+        # Sınıf ortalamasına yakın ve modelin yüksek güvenle doğru tahmin ettiği benzersiz örnekler
+        cls_mean = cls_rows.mean()
+        cls_std = cls_rows.std().replace(0, 1.0)
+        z_dist = (((cls_rows - cls_mean) / cls_std) ** 2).sum(axis=1)
+        probs = best_pipeline.predict_proba(cls_rows)[:, idx]
+        preds = best_pipeline.predict(cls_rows)
+
+        scored = cls_rows.copy()
+        scored["_z"] = z_dist
+        scored["_prob"] = probs
+        scored["_pred"] = preds
+        # Doğru tahmin edilen, güveni >= 0.85 olanları merkeze yakınlığa göre sırala
+        valid = scored[(scored["_pred"] == idx) & (scored["_prob"] >= 0.85)].sort_values("_z")
+        pool = []
+        seen = set()
+        for _, row in valid.iterrows():
+            entry = {col: round(float(row[col]), 2) for col in feature_names}
+            sig = tuple(entry.values())
+            if sig not in seen:
+                seen.add(sig)
+                pool.append(entry)
+            if len(pool) >= 12:
+                break
+        sample_pools[cls_name] = pool if pool else [sample_examples[cls_name]]
 
     metadata = {
         "dataset": "Iris (scikit-learn / UCI ML Repository)",
@@ -122,6 +147,7 @@ def train_and_save() -> dict:
         "classification_report": report,
         "feature_stats": feature_stats,
         "sample_examples": sample_examples,
+        "sample_pools": sample_pools,
     }
 
     model_path = ARTIFACTS_DIR / "iris_model.joblib"
