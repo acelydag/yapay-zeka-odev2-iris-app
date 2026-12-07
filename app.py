@@ -286,21 +286,33 @@ def inject_custom_css() -> None:
             background-color: #FFFFFF !important;
         }
 
-        /* Hızlı Örnek Butonları */
+        /* Hızlı Örnek ve Pasif Sekme Butonları */
         .stButton > button {
             border-radius: 999px !important;
             border: 1.5px solid #F5C2D7 !important;
             background-color: #FFFFFF !important;
             color: #B02558 !important;
             font-weight: 600 !important;
-            font-size: 0.82rem !important;
-            padding: 0.35rem 0.7rem !important;
+            font-size: 0.86rem !important;
+            padding: 0.42rem 1.05rem !important;
             transition: all 0.16s ease;
         }
         .stButton > button:hover {
             background-color: #FFF0F6 !important;
             border-color: #D6336C !important;
             transform: translateY(-1px);
+        }
+        .stButton > button[kind="primary"],
+        .stButton > button[data-testid="stBaseButton-primary"] {
+            background: linear-gradient(135deg, #F06595 0%, #D6336C 100%) !important;
+            color: #FFFFFF !important;
+            border: 1.5px solid #D6336C !important;
+            box-shadow: 0 6px 16px rgba(214, 51, 108, 0.24) !important;
+        }
+        .stButton > button[kind="primary"]:hover,
+        .stButton > button[data-testid="stBaseButton-primary"]:hover {
+            background: linear-gradient(135deg, #E64980 0%, #C2255C 100%) !important;
+            color: #FFFFFF !important;
         }
 
         /* Ana Pembe Tahmin Butonu */
@@ -559,6 +571,8 @@ def init_state(metadata: dict) -> None:
             st.session_state[sk] = str(default_example[feat["key"]])
     if "last_result" not in st.session_state:
         st.session_state["last_result"] = None
+    if "active_view" not in st.session_state:
+        st.session_state["active_view"] = "predict"
 
 
 INVALID_SCENARIOS = [
@@ -642,12 +656,33 @@ def main() -> None:
         unsafe_allow_html=True,
     )
 
-    tab_studio, tab_analytics = st.tabs(["Tür Tahmini", "Model ve Veri Analizi"])
+    # Temiz, alt çizgisiz oval pembe-beyaz görünüm seçici
+    nav_c1, nav_c2, _ = st.columns([1.25, 1.65, 5.1], gap="small")
+    with nav_c1:
+        if st.button(
+            "Tür Tahmini",
+            key="nav_predict",
+            type="primary" if st.session_state["active_view"] == "predict" else "secondary",
+            width="stretch",
+        ):
+            st.session_state["active_view"] = "predict"
+            st.rerun()
+    with nav_c2:
+        if st.button(
+            "Model ve Veri Analizi",
+            key="nav_analytics",
+            type="primary" if st.session_state["active_view"] == "analytics" else "secondary",
+            width="stretch",
+        ):
+            st.session_state["active_view"] = "analytics"
+            st.rerun()
+
+    st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
 
     # -----------------------------------------------------------------------
-    # SEKME 1: İki Sütunlu Yan Yana Stüdyo Yerleşimi (Sol: Girdi, Sağ: Sonuç)
+    # GÖRÜNÜM 1: İki Sütunlu Yan Yana Stüdyo Yerleşimi (Sol: Girdi, Sağ: Sonuç)
     # -----------------------------------------------------------------------
-    with tab_studio:
+    if st.session_state["active_view"] == "predict":
         left_col, right_col = st.columns([1, 1.15], gap="large")
 
         with left_col:
@@ -810,9 +845,9 @@ def main() -> None:
                     st.dataframe(pd.DataFrame(comp_rows), width="stretch", hide_index=True)
 
     # -----------------------------------------------------------------------
-    # SEKME 2: Model Performansı ve Veri Seti Analizi
+    # GÖRÜNÜM 2: Model Performansı ve Veri Seti Analizi
     # -----------------------------------------------------------------------
-    with tab_analytics:
+    else:
         st.markdown(
             f'<div class="kpi-grid">'
             f'<div class="kpi-card"><div class="kpi-k">Seçilen Model</div><div class="kpi-v">{best_name}</div></div>'
