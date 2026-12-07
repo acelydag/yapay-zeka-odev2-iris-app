@@ -212,25 +212,41 @@ def inject_custom_css() -> None:
             border-radius: 999px;
         }
 
-        /* Sekme Görünümü (Ortalanmış Pembe-Beyaz Hap Sekmeler) */
+        /* Sekme Görünümü (Tam Yuvarlak Pembe-Beyaz Hap Sekmeler) */
         .stTabs [data-baseweb="tab-list"] {
-            gap: 0.5rem;
-            background: #FFFFFF;
-            padding: 0.35rem;
-            border-radius: 999px;
-            border: 1.5px solid #F7D1E0;
-            width: fit-content;
-            margin-bottom: 1.2rem;
-            box-shadow: 0 4px 14px rgba(214, 51, 108, 0.06);
+            gap: 0.45rem !important;
+            background: #FFFFFF !important;
+            padding: 0.38rem !important;
+            border-radius: 999px !important;
+            border: 1.5px solid #F7D1E0 !important;
+            width: fit-content !important;
+            margin-bottom: 1.25rem !important;
+            box-shadow: 0 4px 14px rgba(214, 51, 108, 0.06) !important;
+        }
+        .stTabs [data-baseweb="tab-border"],
+        .stTabs [data-baseweb="tab-highlight"] {
+            display: none !important;
         }
         .stTabs [data-baseweb="tab"] {
-            border-radius: 999px;
-            padding: 0.48rem 1.3rem;
-            font-weight: 600;
-            color: #7D4E62;
+            border-radius: 999px !important;
+            padding: 0.52rem 1.35rem !important;
+            height: auto !important;
+            border: none !important;
+            background: transparent !important;
+            font-weight: 600 !important;
+            color: #7D4E62 !important;
+            transition: all 0.16s ease !important;
+        }
+        .stTabs [data-baseweb="tab"]:hover {
+            background: #FFF0F6 !important;
+            color: #B02558 !important;
         }
         .stTabs [aria-selected="true"] {
             background: linear-gradient(135deg, #F06595 0%, #D6336C 100%) !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 4px 12px rgba(214, 51, 108, 0.24) !important;
+        }
+        .stTabs [aria-selected="true"] p {
             color: #FFFFFF !important;
         }
 
@@ -811,7 +827,8 @@ def main() -> None:
         c1, c2 = st.columns(2, gap="large")
         with c1:
             st.markdown("#### Karmaşıklık Matrisi (Test Seti, 30 Örnek)")
-            labels = [CLASS_INFO[t]["display"] for t in metadata["target_names"]]
+            short_labels = {"setosa": "Setosa", "versicolor": "Versicolor", "virginica": "Virginica"}
+            labels = [short_labels[t] for t in metadata["target_names"]]
             cm_df = pd.DataFrame(
                 metadata["confusion_matrix"],
                 index=[f"Gerçek: {l}" for l in labels],
