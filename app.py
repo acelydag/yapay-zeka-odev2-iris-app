@@ -225,6 +225,7 @@ def inject_custom_css() -> None:
             box-shadow: 0 4px 14px rgba(214, 51, 108, 0.06) !important;
         }
         div[data-testid="stTabs"] [role="tablist"]::after,
+        div[data-testid="stTabs"] [role="tablist"] > div:not([role="tab"]),
         .stTabs [data-baseweb="tab-border"],
         .stTabs [data-baseweb="tab-highlight"] {
             display: none !important;
