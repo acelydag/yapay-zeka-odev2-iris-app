@@ -212,7 +212,8 @@ def inject_custom_css() -> None:
             border-radius: 999px;
         }
 
-        /* Sekme Görünümü (Tam Yuvarlak Pembe-Beyaz Hap Sekmeler) */
+        /* Sekme Görünümü (Tam Yuvarlak Pembe-Beyaz Hap Sekmeler — Streamlit 1.50+ ve 1.68+ uyumlu) */
+        div[data-testid="stTabs"] [role="tablist"],
         .stTabs [data-baseweb="tab-list"] {
             gap: 0.45rem !important;
             background: #FFFFFF !important;
@@ -223,13 +224,15 @@ def inject_custom_css() -> None:
             margin-bottom: 1.25rem !important;
             box-shadow: 0 4px 14px rgba(214, 51, 108, 0.06) !important;
         }
+        div[data-testid="stTabs"] [role="tablist"]::after,
         .stTabs [data-baseweb="tab-border"],
         .stTabs [data-baseweb="tab-highlight"] {
             display: none !important;
         }
+        div[data-testid="stTabs"] [role="tab"],
         .stTabs [data-baseweb="tab"] {
             border-radius: 999px !important;
-            padding: 0.52rem 1.35rem !important;
+            padding: 0.48rem 1.35rem !important;
             height: auto !important;
             border: none !important;
             background: transparent !important;
@@ -237,16 +240,19 @@ def inject_custom_css() -> None:
             color: #7D4E62 !important;
             transition: all 0.16s ease !important;
         }
+        div[data-testid="stTabs"] [role="tab"]:hover,
         .stTabs [data-baseweb="tab"]:hover {
             background: #FFF0F6 !important;
             color: #B02558 !important;
         }
+        div[data-testid="stTabs"] [role="tab"][aria-selected="true"],
         .stTabs [aria-selected="true"] {
             background: linear-gradient(135deg, #F06595 0%, #D6336C 100%) !important;
             color: #FFFFFF !important;
             box-shadow: 0 4px 12px rgba(214, 51, 108, 0.24) !important;
         }
-        .stTabs [aria-selected="true"] p {
+        div[data-testid="stTabs"] [role="tab"][aria-selected="true"] *,
+        .stTabs [aria-selected="true"] * {
             color: #FFFFFF !important;
         }
 
