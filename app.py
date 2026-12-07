@@ -293,19 +293,19 @@ def main() -> None:
         # Hızlı örnek doldurma ve temizleme butonları
         btn_cols = st.columns(5)
         with btn_cols[0]:
-            if st.button("🌿 Örnek: Setosa", use_container_width=True):
+            if st.button("🌿 Örnek: Setosa", width="stretch"):
                 set_example(metadata["sample_examples"]["setosa"])
                 st.rerun()
         with btn_cols[1]:
-            if st.button("💠 Örnek: Versicolor", use_container_width=True):
+            if st.button("💠 Örnek: Versicolor", width="stretch"):
                 set_example(metadata["sample_examples"]["versicolor"])
                 st.rerun()
         with btn_cols[2]:
-            if st.button("🪻 Örnek: Virginica", use_container_width=True):
+            if st.button("🪻 Örnek: Virginica", width="stretch"):
                 set_example(metadata["sample_examples"]["virginica"])
                 st.rerun()
         with btn_cols[3]:
-            if st.button("⚠️ Hatalı Girdi Testi", use_container_width=True):
+            if st.button("⚠️ Hatalı Girdi Testi", width="stretch"):
                 set_example(
                     {
                         "sepal length (cm)": "-3.2",
@@ -316,7 +316,7 @@ def main() -> None:
                 )
                 st.rerun()
         with btn_cols[4]:
-            if st.button("🧹 Temizle", use_container_width=True):
+            if st.button("🧹 Temizle", width="stretch"):
                 clear_inputs()
                 st.rerun()
 
@@ -346,7 +346,7 @@ def main() -> None:
                     raw_inputs[feat["key"]] = raw_val
 
             submitted = st.form_submit_button(
-                "🔮 Tahmin Yap", type="primary", use_container_width=True
+                "🔮 Tahmin Yap", type="primary", width="stretch"
             )
 
         if submitted:
@@ -428,7 +428,7 @@ def main() -> None:
                                 "Max (cm)": stats["max"],
                             }
                         )
-                    st.dataframe(pd.DataFrame(comp_rows), use_container_width=True, hide_index=True)
+                    st.dataframe(pd.DataFrame(comp_rows), width="stretch", hide_index=True)
 
     # -----------------------------------------------------------------------
     # SEKME 2: Model Performansı ve Veri Seti Özeti
@@ -446,7 +446,7 @@ def main() -> None:
                     "Test Macro F1 (%)": round(scores["test_macro_f1"] * 100, 2),
                 }
             )
-        st.dataframe(pd.DataFrame(comp_data), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(comp_data), width="stretch", hide_index=True)
 
         c1, c2 = st.columns(2)
         with c1:
@@ -457,7 +457,7 @@ def main() -> None:
                 index=[f"Gerçek: {l}" for l in labels],
                 columns=[f"Tahmin: {l}" for l in labels],
             )
-            st.dataframe(cm_df, use_container_width=True)
+            st.dataframe(cm_df, width="stretch")
 
         with c2:
             st.subheader("Veri Seti Özellik İstatistikleri (n=150)")
@@ -473,7 +473,7 @@ def main() -> None:
                         "Max": st_info["max"],
                     }
                 )
-            st.dataframe(pd.DataFrame(stat_rows), use_container_width=True, hide_index=True)
+            st.dataframe(pd.DataFrame(stat_rows), width="stretch", hide_index=True)
 
 
 if __name__ == "__main__":
