@@ -224,11 +224,17 @@ def inject_custom_css() -> None:
             margin-bottom: 1.25rem !important;
             box-shadow: 0 4px 14px rgba(214, 51, 108, 0.06) !important;
         }
+        div[data-testid="stTabs"] [role="tablist"]::before,
         div[data-testid="stTabs"] [role="tablist"]::after,
+        div[data-testid="stTabs"] [role="tab"]::before,
+        div[data-testid="stTabs"] [role="tab"]::after,
         div[data-testid="stTabs"] [role="tablist"] > div:not([role="tab"]),
         .stTabs [data-baseweb="tab-border"],
         .stTabs [data-baseweb="tab-highlight"] {
             display: none !important;
+            content: none !important;
+            background: transparent !important;
+            border: none !important;
         }
         div[data-testid="stTabs"] [role="tab"],
         .stTabs [data-baseweb="tab"] {
