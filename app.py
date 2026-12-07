@@ -20,7 +20,7 @@ from train_model import ARTIFACTS_DIR, train_and_save
 # Sayfa Yapılandırması (Kenar çubuğu kapalı, geniş iki sütunlu yerleşim)
 # ---------------------------------------------------------------------------
 st.set_page_config(
-    page_title="Iris Studio | Pembe & Beyaz ML Demosu",
+    page_title="İris Türü Sınıflandırma | Yapay Zekaya Giriş",
     page_icon="🌷",
     layout="wide",
     initial_sidebar_state="collapsed",
@@ -118,9 +118,17 @@ def inject_custom_css() -> None:
         <style>
         @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
 
-        /* Kenar çubuğunu ve varsayılan üst boşluğu gizle/sadeleştir */
-        section[data-testid="stSidebar"], button[data-testid="collapsedControl"] {
+        /* Kenar çubuğunu ve Streamlit'in İngilizce üst araç çubuğunu (Deploy, Rerun vb.) gizle */
+        section[data-testid="stSidebar"],
+        button[data-testid="collapsedControl"],
+        header[data-testid="stHeader"],
+        div[data-testid="stToolbar"],
+        div[data-testid="stDecoration"],
+        div[data-testid="stStatusWidget"],
+        #MainMenu,
+        footer {
             display: none !important;
+            visibility: hidden !important;
         }
 
         html, body, [class*="css"] {
@@ -551,12 +559,12 @@ def main() -> None:
         f'<div class="nav-left">'
         f'<div class="nav-logo">🌷</div>'
         f'<div>'
-        f'<div class="nav-title">Iris Tahmin Stüdyosu</div>'
-        f'<div class="nav-subtitle">Yapay Zekaya Giriş — Ödev 2 · İnteraktif Makine Öğrenmesi Uygulaması</div>'
+        f'<div class="nav-title">İris Türü Tahmin Uygulaması</div>'
+        f'<div class="nav-subtitle">Yapay Zekaya Giriş — Ödev 2 · Etkileşimli Makine Öğrenmesi Arayüzü</div>'
         f'</div>'
         f'</div>'
         f'<div class="nav-pills">'
-        f'<span class="nav-pill">Veri Seti: UCI Iris (n={metadata["n_samples"]})</span>'
+        f'<span class="nav-pill">Veri Seti: İris ({metadata["n_samples"]} Örnek)</span>'
         f'<span class="nav-pill">Model: {best_name}</span>'
         f'<span class="nav-pill">Test Doğruluğu: %{best_scores["test_accuracy"]*100:.2f}</span>'
         f'</div>'
@@ -564,7 +572,7 @@ def main() -> None:
         unsafe_allow_html=True,
     )
 
-    tab_studio, tab_analytics = st.tabs(["Tahmin Stüdyosu", "Model ve Veri Analizi"])
+    tab_studio, tab_analytics = st.tabs(["Tür Tahmini", "Model ve Veri Analizi"])
 
     # -----------------------------------------------------------------------
     # SEKME 1: İki Sütunlu Yan Yana Stüdyo Yerleşimi (Sol: Girdi, Sağ: Sonuç)
@@ -615,7 +623,7 @@ def main() -> None:
 
                 for feat in FEATURE_CONFIG:
                     raw_val = st.text_input(
-                        label=f"{feat['label']} ({feat['sublabel']})",
+                        label=f"{feat['label']} ({feat['unit']})",
                         key=feat["state_key"],
                         placeholder=feat["placeholder"],
                         help=(
@@ -719,7 +727,7 @@ def main() -> None:
                 )
 
                 st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
-                with st.expander("Girilen Değerler vs. Veri Seti İstatistikleri"):
+                with st.expander("Girilen Değerler ve Veri Seti Karşılaştırması"):
                     comp_rows = []
                     for feat in FEATURE_CONFIG:
                         fkey = feat["key"]
@@ -727,10 +735,10 @@ def main() -> None:
                         comp_rows.append(
                             {
                                 "Özellik": feat["label"],
-                                "Girilen (cm)": res["parsed"][fkey],
+                                "Girilen Değer (cm)": res["parsed"][fkey],
                                 "Ortalama (cm)": stats["mean"],
-                                "Min (cm)": stats["min"],
-                                "Max (cm)": stats["max"],
+                                "En Küçük (cm)": stats["min"],
+                                "En Büyük (cm)": stats["max"],
                             }
                         )
                     st.dataframe(pd.DataFrame(comp_rows), width="stretch", hide_index=True)
@@ -743,8 +751,8 @@ def main() -> None:
             f'<div class="kpi-grid">'
             f'<div class="kpi-card"><div class="kpi-k">Seçilen Model</div><div class="kpi-v">{best_name}</div></div>'
             f'<div class="kpi-card"><div class="kpi-k">Test Doğruluğu</div><div class="kpi-v">%{best_scores["test_accuracy"]*100:.2f}</div></div>'
-            f'<div class="kpi-card"><div class="kpi-k">5-Katlı CV</div><div class="kpi-v">%{best_scores["cv_mean_accuracy"]*100:.2f}</div></div>'
-            f'<div class="kpi-card"><div class="kpi-k">Macro F1</div><div class="kpi-v">%{best_scores["test_macro_f1"]*100:.2f}</div></div>'
+            f'<div class="kpi-card"><div class="kpi-k">5-Katlı Çapraz Doğrulama</div><div class="kpi-v">%{best_scores["cv_mean_accuracy"]*100:.2f}</div></div>'
+            f'<div class="kpi-card"><div class="kpi-k">Makro F1 Skoru</div><div class="kpi-v">%{best_scores["test_macro_f1"]*100:.2f}</div></div>'
             f'</div>',
             unsafe_allow_html=True,
         )
@@ -755,17 +763,17 @@ def main() -> None:
             comp_data.append(
                 {
                     "Model": f"★ {m_name}" if m_name == best_name else m_name,
-                    "5-Katlı CV Doğruluğu (%)": round(scores["cv_mean_accuracy"] * 100, 2),
-                    "CV Std (±%)": round(scores["cv_std_accuracy"] * 100, 2),
+                    "5-Katlı Çapraz Doğrulama (%)": round(scores["cv_mean_accuracy"] * 100, 2),
+                    "Standart Sapma (±%)": round(scores["cv_std_accuracy"] * 100, 2),
                     "Test Doğruluğu (%)": round(scores["test_accuracy"] * 100, 2),
-                    "Test Macro F1 (%)": round(scores["test_macro_f1"] * 100, 2),
+                    "Makro F1 Skoru (%)": round(scores["test_macro_f1"] * 100, 2),
                 }
             )
         st.dataframe(pd.DataFrame(comp_data), width="stretch", hide_index=True)
 
         c1, c2 = st.columns(2, gap="large")
         with c1:
-            st.markdown("#### Karmaşıklık Matrisi (Test Seti, n=30)")
+            st.markdown("#### Karmaşıklık Matrisi (Test Seti, 30 Örnek)")
             labels = [CLASS_INFO[t]["display"] for t in metadata["target_names"]]
             cm_df = pd.DataFrame(
                 metadata["confusion_matrix"],
@@ -775,17 +783,17 @@ def main() -> None:
             st.dataframe(cm_df, width="stretch")
 
         with c2:
-            st.markdown("#### Veri Seti Özellik İstatistikleri (n=150)")
+            st.markdown("#### Veri Seti Özellik İstatistikleri (150 Örnek)")
             stat_rows = []
             for feat in FEATURE_CONFIG:
                 st_info = metadata["feature_stats"][feat["key"]]
                 stat_rows.append(
                     {
                         "Özellik": feat["label"],
-                        "Min": st_info["min"],
+                        "En Küçük": st_info["min"],
                         "Ortalama": st_info["mean"],
-                        "Std": st_info["std"],
-                        "Max": st_info["max"],
+                        "Std. Sapma": st_info["std"],
+                        "En Büyük": st_info["max"],
                     }
                 )
             st.dataframe(pd.DataFrame(stat_rows), width="stretch", hide_index=True)
