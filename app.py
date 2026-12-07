@@ -689,22 +689,23 @@ def main() -> None:
                     )
 
                 with res_col2:
-                    bars_html = ['<div class="prob-card"><div class="sidebar-card-title" style="margin-bottom:0.8rem;">Sınıf Olasılık Dağılımı</div>']
+                    bars_html = [
+                        '<div class="prob-card">'
+                        '<div class="sidebar-card-title" style="margin-bottom:0.8rem;">Sınıf Olasılık Dağılımı</div>'
+                    ]
                     for i, cls_key in enumerate(target_names):
                         pct = float(probs[i]) * 100.0
                         cinfo = CLASS_INFO[cls_key]
                         bars_html.append(
-                            f"""
-                            <div class="prob-row">
-                                <div class="prob-header">
-                                    <span>{cinfo['display']} <span style="color:#6E7C70; font-weight:400;">({cinfo['turkish']})</span></span>
-                                    <span style="color:{cinfo['color']};">%{pct:.2f}</span>
-                                </div>
-                                <div class="prob-track">
-                                    <div class="prob-fill" style="width:{max(pct, 1.0):.2f}%; background:{cinfo['color']};"></div>
-                                </div>
-                            </div>
-                            """
+                            f'<div class="prob-row">'
+                            f'<div class="prob-header">'
+                            f'<span>{cinfo["display"]} <span style="color:#6E7C70; font-weight:400;">({cinfo["turkish"]})</span></span>'
+                            f'<span style="color:{cinfo["color"]};">%{pct:.2f}</span>'
+                            f'</div>'
+                            f'<div class="prob-track">'
+                            f'<div class="prob-fill" style="width:{max(pct, 1.0):.2f}%; background:{cinfo["color"]};"></div>'
+                            f'</div>'
+                            f'</div>'
                         )
                     bars_html.append("</div>")
                     st.markdown("".join(bars_html), unsafe_allow_html=True)
