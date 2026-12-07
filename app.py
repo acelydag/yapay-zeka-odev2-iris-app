@@ -2,7 +2,7 @@
 Iris Çiçek Türü Sınıflandırma Web Uygulaması
 Yapay Zekaya Giriş - Ödev 2
 Streamlit + scikit-learn (SVM RBF Pipeline)
-Tema: Botanik Herbaryum (Sıcak Fildişi, Orman Yeşili & Serif Tipografi)
+Tema: Pembe & Beyaz Split-Screen Stüdyo Düzeni
 """
 
 from __future__ import annotations
@@ -17,13 +17,13 @@ import streamlit as st
 from train_model import ARTIFACTS_DIR, train_and_save
 
 # ---------------------------------------------------------------------------
-# Sayfa Yapılandırması
+# Sayfa Yapılandırması (Kenar çubuğu kapalı, geniş iki sütunlu yerleşim)
 # ---------------------------------------------------------------------------
 st.set_page_config(
-    page_title="Iris Herbaryum | Tür Sınıflandırma",
-    page_icon="🌿",
+    page_title="Iris Studio | Pembe & Beyaz ML Demosu",
+    page_icon="🌷",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 # ---------------------------------------------------------------------------
@@ -88,314 +88,340 @@ CLASS_INFO = {
     "setosa": {
         "display": "Iris Setosa",
         "turkish": "Kuzey Süseni",
-        "color": "#2D6A4F",
-        "soft_bg": "#E9F3EE",
-        "desc": "Kısa ve dar taç yaprakları ile geniş çanak yapraklarıyla diğer iki türden net biçimde ayrılır.",
+        "color": "#D6336C",
+        "soft_bg": "#FFF0F6",
+        "desc": "Kısa ve zarif taç yaprakları ile geniş çanak yapraklarıyla diğer iki türden kolayca ayrılır.",
     },
     "versicolor": {
         "display": "Iris Versicolor",
         "turkish": "Alaca Süsen",
-        "color": "#3D5A80",
-        "soft_bg": "#EBF0F6",
-        "desc": "Orta ölçekli çanak ve taç yaprak oranlarıyla Setosa ile Virginica arasında geçiş formu sergiler.",
+        "color": "#C2255C",
+        "soft_bg": "#FCEEF5",
+        "desc": "Orta ölçekli çanak ve taç yaprak oranlarıyla Setosa ile Virginica arasında dengeli bir yapıdadır.",
     },
     "virginica": {
         "display": "Iris Virginica",
         "turkish": "Virginia Süseni",
-        "color": "#7B3E6B",
-        "soft_bg": "#F4EAF1",
+        "color": "#9C1954",
+        "soft_bg": "#F9E6F0",
         "desc": "Üç tür içinde en uzun ve en geniş taç yaprak ölçülerine sahip iri çiçekli türdür.",
     },
 }
 
 
 # ---------------------------------------------------------------------------
-# Özel Botanik Herbaryum Teması (CSS)
+# Pembe & Beyaz Özel CSS
 # ---------------------------------------------------------------------------
 def inject_custom_css() -> None:
     st.markdown(
         """
         <style>
-        @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+        /* Kenar çubuğunu ve varsayılan üst boşluğu gizle/sadeleştir */
+        section[data-testid="stSidebar"], button[data-testid="collapsedControl"] {
+            display: none !important;
+        }
 
         html, body, [class*="css"] {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            color: #1F2922;
+            font-family: 'Inter', sans-serif;
+            color: #2D1420;
         }
 
-        h1, h2, h3, .editorial-title {
-            font-family: 'Fraunces', Georgia, serif !important;
-            letter-spacing: -0.02em;
+        h1, h2, h3, h4, .brand-font {
+            font-family: 'Quicksand', sans-serif !important;
+            letter-spacing: -0.01em;
         }
 
-        /* Üst boşluk ve ana container */
+        .stApp {
+            background: radial-gradient(circle at top right, #FFE3EE 0%, #FFF8FA 38%, #FFFFFF 100%);
+        }
+
         .block-container {
-            padding-top: 2rem;
+            padding-top: 1.6rem;
             padding-bottom: 3rem;
-            max-width: 1120px;
+            max-width: 1180px;
         }
 
-        /* Sidebar tasarımı */
-        section[data-testid="stSidebar"] {
-            background-color: #EFE9DC;
-            border-right: 1px solid #DDD4C2;
-        }
-
-        .sidebar-brand {
-            padding: 1rem 1.1rem;
-            background: #234732;
-            color: #FAF7F0;
-            border-radius: 14px;
-            margin-bottom: 1rem;
-        }
-        .sidebar-brand h2 {
-            color: #FAF7F0 !important;
-            font-size: 1.35rem;
-            margin: 0 0 0.25rem 0;
-        }
-        .sidebar-brand p {
-            color: #D6E3D9;
-            font-size: 0.82rem;
-            margin: 0;
-        }
-
-        .sidebar-card {
-            background: #FAF7F0;
-            border: 1px solid #DDD4C2;
-            border-radius: 12px;
-            padding: 0.9rem 1rem;
-            margin-bottom: 0.85rem;
-        }
-        .sidebar-card-title {
-            font-size: 0.72rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: #5C6B5E;
-            margin-bottom: 0.5rem;
-        }
-        .sidebar-kv {
+        /* Üst Yatay Navbar Kartı */
+        .top-nav {
             display: flex;
+            flex-wrap: wrap;
+            align-items: center;
             justify-content: space-between;
-            font-size: 0.86rem;
-            padding: 0.28rem 0;
-            border-bottom: 1px dashed #E4DDD0;
-        }
-        .sidebar-kv:last-child {
-            border-bottom: none;
-        }
-        .sidebar-kv strong {
-            color: #234732;
-        }
-
-        /* Hero Banner */
-        .hero-banner {
-            background: linear-gradient(125deg, #1E3F2B 0%, #2D5A3D 60%, #447254 100%);
-            color: #FAF7F0;
-            padding: 1.85rem 2.1rem;
-            border-radius: 18px;
+            gap: 1rem;
+            background: #FFFFFF;
+            border: 1.5px solid #F7D1E0;
+            border-radius: 20px;
+            padding: 1.15rem 1.6rem;
             margin-bottom: 1.4rem;
-            box-shadow: 0 10px 28px rgba(30, 63, 43, 0.14);
+            box-shadow: 0 8px 28px rgba(214, 51, 108, 0.08);
         }
-        .hero-eyebrow {
-            display: inline-block;
-            font-size: 0.72rem;
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+        }
+        .nav-logo {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #FF75A0 0%, #D6336C 100%);
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
             font-weight: 700;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            background: rgba(250, 247, 240, 0.16);
-            color: #E7F0E9;
-            padding: 0.28rem 0.72rem;
-            border-radius: 999px;
-            margin-bottom: 0.7rem;
+            box-shadow: 0 6px 14px rgba(214, 51, 108, 0.25);
         }
-        .hero-banner h1 {
-            color: #FAF7F0 !important;
-            font-size: 2.05rem;
-            line-height: 1.18;
-            margin: 0 0 0.5rem 0;
-        }
-        .hero-banner p {
-            color: #DCE8DF;
-            font-size: 0.96rem;
+        .nav-title {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #2D1420;
+            line-height: 1.15;
             margin: 0;
-            max-width: 720px;
-            line-height: 1.55;
+        }
+        .nav-subtitle {
+            font-size: 0.84rem;
+            color: #8A5A6E;
+            margin: 0.15rem 0 0 0;
+        }
+        .nav-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .nav-pill {
+            background: #FFF0F6;
+            border: 1px solid #F7C6D9;
+            color: #B02558;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.36rem 0.8rem;
+            border-radius: 999px;
         }
 
-        /* Sekmeler (Tabs) */
+        /* Sekme Görünümü (Ortalanmış Pembe-Beyaz Hap Sekmeler) */
         .stTabs [data-baseweb="tab-list"] {
             gap: 0.5rem;
-            background: #EFE9DC;
+            background: #FFFFFF;
             padding: 0.35rem;
-            border-radius: 12px;
-            border: 1px solid #DDD4C2;
+            border-radius: 999px;
+            border: 1.5px solid #F7D1E0;
+            width: fit-content;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 4px 14px rgba(214, 51, 108, 0.06);
         }
         .stTabs [data-baseweb="tab"] {
-            border-radius: 9px;
-            padding: 0.5rem 1.15rem;
+            border-radius: 999px;
+            padding: 0.48rem 1.3rem;
             font-weight: 600;
-            color: #4A5A4E;
+            color: #7D4E62;
         }
         .stTabs [aria-selected="true"] {
-            background: #FAF7F0 !important;
-            color: #1E3F2B !important;
-            box-shadow: 0 2px 6px rgba(31, 41, 34, 0.08);
+            background: linear-gradient(135deg, #F06595 0%, #D6336C 100%) !important;
+            color: #FFFFFF !important;
         }
 
-        /* Form ve input kutuları */
+        /* Sol Panel: Beyaz Form Kartı */
         div[data-testid="stForm"] {
             background: #FFFFFF;
-            border: 1px solid #E2DACA;
-            border-radius: 16px;
-            padding: 1.4rem 1.5rem 1.25rem 1.5rem;
-            box-shadow: 0 4px 16px rgba(31, 41, 34, 0.04);
+            border: 1.5px solid #F7D1E0;
+            border-radius: 20px;
+            padding: 1.45rem 1.5rem 1.35rem 1.5rem;
+            box-shadow: 0 10px 30px rgba(214, 51, 108, 0.07);
         }
 
         div[data-testid="stTextInput"] input {
-            background-color: #FAF7F0 !important;
-            border: 1.5px solid #D8CFBE !important;
-            border-radius: 10px !important;
-            color: #1F2922 !important;
+            background-color: #FFF9FB !important;
+            border: 1.5px solid #F3C6D8 !important;
+            border-radius: 12px !important;
+            color: #2D1420 !important;
             font-weight: 500;
-            padding: 0.55rem 0.8rem !important;
+            padding: 0.58rem 0.85rem !important;
         }
         div[data-testid="stTextInput"] input:focus {
-            border-color: #2D5A3D !important;
-            box-shadow: 0 0 0 3px rgba(45, 90, 61, 0.14) !important;
+            border-color: #D6336C !important;
+            box-shadow: 0 0 0 3px rgba(214, 51, 108, 0.14) !important;
             background-color: #FFFFFF !important;
         }
 
-        /* Butonlar */
+        /* Hızlı Örnek Butonları */
         .stButton > button {
-            border-radius: 10px !important;
-            border: 1px solid #D5CCB8 !important;
+            border-radius: 999px !important;
+            border: 1.5px solid #F5C2D7 !important;
             background-color: #FFFFFF !important;
-            color: #234732 !important;
+            color: #B02558 !important;
             font-weight: 600 !important;
+            font-size: 0.82rem !important;
+            padding: 0.35rem 0.7rem !important;
             transition: all 0.16s ease;
         }
         .stButton > button:hover {
-            border-color: #2D5A3D !important;
-            background-color: #F2F7F3 !important;
+            background-color: #FFF0F6 !important;
+            border-color: #D6336C !important;
             transform: translateY(-1px);
         }
 
-        button[kind="primaryFormSubmit"], div[data-testid="stFormSubmitButton"] > button {
-            background: linear-gradient(135deg, #234732 0%, #2D5A3D 100%) !important;
-            color: #FAF7F0 !important;
+        /* Ana Pembe Tahmin Butonu */
+        div[data-testid="stFormSubmitButton"] > button {
+            background: linear-gradient(135deg, #F06595 0%, #D6336C 100%) !important;
+            color: #FFFFFF !important;
             border: none !important;
-            border-radius: 11px !important;
-            padding: 0.65rem 1.2rem !important;
+            border-radius: 14px !important;
+            padding: 0.72rem 1.3rem !important;
             font-weight: 700 !important;
-            letter-spacing: 0.01em;
-            box-shadow: 0 6px 16px rgba(35, 71, 50, 0.22);
+            font-size: 0.96rem !important;
+            box-shadow: 0 8px 20px rgba(214, 51, 108, 0.28);
+            transition: all 0.18s ease;
         }
         div[data-testid="stFormSubmitButton"] > button:hover {
-            background: linear-gradient(135deg, #1B3827 0%, #264E35 100%) !important;
+            background: linear-gradient(135deg, #E64980 0%, #C2255C 100%) !important;
             transform: translateY(-1px);
         }
 
-        /* Sonuç Kartı */
-        .specimen-card {
+        /* Sağ Panel: Sonuç Sahnesi */
+        .stage-card {
             background: #FFFFFF;
-            border: 1px solid #E2DACA;
-            border-radius: 16px;
-            padding: 1.5rem 1.7rem;
-            box-shadow: 0 8px 24px rgba(31, 41, 34, 0.06);
-            margin-top: 0.5rem;
-            margin-bottom: 1.2rem;
+            border: 1.5px solid #F7D1E0;
+            border-radius: 20px;
+            padding: 1.6rem 1.7rem;
+            box-shadow: 0 10px 30px rgba(214, 51, 108, 0.08);
         }
-        .specimen-badge {
-            display: inline-block;
+        .empty-stage {
+            background: linear-gradient(160deg, #FFFFFF 0%, #FFF2F7 100%);
+            border: 2px dashed #F3B8CF;
+            border-radius: 20px;
+            padding: 2.6rem 1.8rem;
+            text-align: center;
+        }
+        .empty-stage h3 {
+            color: #B02558;
+            margin-bottom: 0.5rem;
+        }
+        .empty-stage p {
+            color: #7D4E62;
+            font-size: 0.92rem;
+            max-width: 400px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .result-header-band {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 1.25rem 1.35rem;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #FFF0F6 0%, #FFE3EE 100%);
+            border: 1px solid #F7C6D9;
+            margin-bottom: 1.25rem;
+        }
+        .result-species {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: #9C1954;
+            margin: 0;
+            line-height: 1.15;
+        }
+        .result-tr {
+            font-size: 0.88rem;
+            color: #8A5A6E;
+            margin-top: 0.15rem;
+        }
+        .conf-circle {
+            background: #FFFFFF;
+            border: 2px solid #F06595;
+            border-radius: 16px;
+            padding: 0.55rem 1.05rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(214, 51, 108, 0.12);
+        }
+        .conf-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #9A647B;
+        }
+        .conf-value {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #D6336C;
+            line-height: 1.1;
+        }
+
+        /* Olasılık Çubukları */
+        .section-kicker {
             font-size: 0.74rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.08em;
-            padding: 0.28rem 0.75rem;
-            border-radius: 999px;
-            margin-bottom: 0.55rem;
-        }
-        .specimen-name {
-            font-family: 'Fraunces', Georgia, serif;
-            font-size: 2rem;
-            font-weight: 700;
-            line-height: 1.15;
-            margin: 0;
-        }
-        .specimen-sub {
-            font-size: 0.92rem;
-            color: #5C6B5E;
-            margin: 0.2rem 0 0.8rem 0;
-        }
-        .specimen-conf-pill {
-            display: inline-flex;
-            align-items: baseline;
-            gap: 0.45rem;
-            padding: 0.45rem 0.95rem;
-            border-radius: 10px;
-            font-weight: 700;
-            font-size: 0.95rem;
-        }
-
-        /* Özel Olasılık Çubukları */
-        .prob-card {
-            background: #FFFFFF;
-            border: 1px solid #E2DACA;
-            border-radius: 14px;
-            padding: 1.15rem 1.3rem;
+            color: #9A647B;
+            margin-bottom: 0.75rem;
         }
         .prob-row {
-            margin-bottom: 0.9rem;
+            margin-bottom: 0.85rem;
         }
         .prob-row:last-child {
             margin-bottom: 0;
         }
-        .prob-header {
+        .prob-top {
             display: flex;
             justify-content: space-between;
-            font-size: 0.9rem;
+            font-size: 0.89rem;
             font-weight: 600;
-            margin-bottom: 0.3rem;
+            margin-bottom: 0.28rem;
+            color: #2D1420;
         }
         .prob-track {
             width: 100%;
             height: 11px;
-            background: #EFE9DC;
+            background: #FCEBF2;
             border-radius: 999px;
             overflow: hidden;
         }
         .prob-fill {
             height: 100%;
             border-radius: 999px;
-            transition: width 0.4s ease;
+            background: linear-gradient(90deg, #F783AC 0%, #D6336C 100%);
         }
 
-        /* Metrik kutuları */
-        .kpi-strip {
+        /* Analiz Sekmesi KPI Kartları */
+        .kpi-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(4, 1fr);
             gap: 0.9rem;
-            margin-bottom: 1.2rem;
+            margin-bottom: 1.3rem;
         }
-        .kpi-box {
+        @media (max-width: 820px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        .kpi-card {
             background: #FFFFFF;
-            border: 1px solid #E2DACA;
-            border-radius: 14px;
-            padding: 1rem 1.2rem;
+            border: 1.5px solid #F7D1E0;
+            border-radius: 16px;
+            padding: 1.05rem 1.2rem;
+            box-shadow: 0 6px 18px rgba(214, 51, 108, 0.05);
         }
-        .kpi-label {
-            font-size: 0.76rem;
+        .kpi-k {
+            font-size: 0.72rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.06em;
-            color: #5C6B5E;
+            color: #9A647B;
         }
-        .kpi-val {
-            font-family: 'Fraunces', Georgia, serif;
-            font-size: 1.65rem;
+        .kpi-v {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1.55rem;
             font-weight: 700;
-            color: #234732;
+            color: #C2255C;
             margin-top: 0.2rem;
         }
         </style>
@@ -432,10 +458,6 @@ def load_model_and_metadata():
 # Girdi Doğrulama Mantığı
 # ---------------------------------------------------------------------------
 def validate_inputs(raw_inputs: dict[str, str]) -> tuple[dict[str, float], list[str], list[str]]:
-    """
-    Kullanıcı girdilerini doğrular.
-    Dönüş: (temiz_degerler, hata_mesajlari, uyari_mesajlari)
-    """
     parsed: dict[str, float] = {}
     errors: list[str] = []
     warnings: list[str] = []
@@ -497,6 +519,8 @@ def init_state(metadata: dict) -> None:
         sk = feat["state_key"]
         if sk not in st.session_state:
             st.session_state[sk] = str(default_example[feat["key"]])
+    if "last_result" not in st.session_state:
+        st.session_state["last_result"] = None
 
 
 def set_example(values: dict[str, str | float]) -> None:
@@ -507,6 +531,7 @@ def set_example(values: dict[str, str | float]) -> None:
 def clear_inputs() -> None:
     for feat in FEATURE_CONFIG:
         st.session_state[feat["state_key"]] = ""
+    st.session_state["last_result"] = None
 
 
 # ---------------------------------------------------------------------------
@@ -520,197 +545,181 @@ def main() -> None:
     best_name = metadata["best_model_name"]
     best_scores = metadata["model_comparison"][best_name]
 
-    # Kenar Çubuğu (Sidebar)
-    with st.sidebar:
-        st.markdown(
-            """
-            <div class="sidebar-brand">
-                <h2>Iris Herbaryum</h2>
-                <p>Yapay Zekaya Giriş — Ödev 2</p>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-        st.markdown(
-            f"""
-            <div class="sidebar-card">
-                <div class="sidebar-card-title">Model Özeti</div>
-                <div class="sidebar-kv"><span>Veri Seti</span><strong>UCI / Iris</strong></div>
-                <div class="sidebar-kv"><span>Toplam Örnek</span><strong>{metadata['n_samples']} kayıt</strong></div>
-                <div class="sidebar-kv"><span>Özellik Sayısı</span><strong>{metadata['n_features']} ölçüm</strong></div>
-                <div class="sidebar-kv"><span>Aktif Model</span><strong>{best_name}</strong></div>
-                <div class="sidebar-kv"><span>Test Doğruluğu</span><strong>%{best_scores['test_accuracy']*100:.2f}</strong></div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-        st.markdown(
-            """
-            <div class="sidebar-card">
-                <div class="sidebar-card-title">Kullanım Notları</div>
-                <div style="font-size: 0.84rem; color: #3D4A40; line-height: 1.55;">
-                    1. Dört morfolojik ölçümü elle girin veya hızlı örnek kartlarını kullanın.<br>
-                    2. Ondalık ayırıcı olarak nokta (<code>.</code>) veya virgül (<code>,</code>) kullanabilirsiniz.<br>
-                    3. Boş, metinsel, negatif ya da aşırı uç değerlerde sistem otomatik hata uyarısı üretir.
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-    # Üst Hero Banner
+    # Üst Yatay Navbar (Sidebar yerine)
     st.markdown(
-        """
-        <div class="hero-banner">
-            <div class="hero-eyebrow">Botanik Sınıflandırma · Makine Öğrenmesi Demosu</div>
-            <h1>Iris Çiçek Türü Sınıflandırma</h1>
-            <p>
-                Çanak ve taç yaprak ölçümlerini girerek eğitilmiş <strong>StandardScaler + SVM (RBF)</strong>
-                modeli ile çiçeğin türünü ve her bir sınıf için olasılık dağılımını anlık olarak analiz edin.
-            </p>
-        </div>
-        """,
+        f'<div class="top-nav">'
+        f'<div class="nav-left">'
+        f'<div class="nav-logo">🌷</div>'
+        f'<div>'
+        f'<div class="nav-title">Iris Tahmin Stüdyosu</div>'
+        f'<div class="nav-subtitle">Yapay Zekaya Giriş — Ödev 2 · İnteraktif Makine Öğrenmesi Uygulaması</div>'
+        f'</div>'
+        f'</div>'
+        f'<div class="nav-pills">'
+        f'<span class="nav-pill">Veri Seti: UCI Iris (n={metadata["n_samples"]})</span>'
+        f'<span class="nav-pill">Model: {best_name}</span>'
+        f'<span class="nav-pill">Test Doğruluğu: %{best_scores["test_accuracy"]*100:.2f}</span>'
+        f'</div>'
+        f'</div>',
         unsafe_allow_html=True,
     )
 
-    tab_predict, tab_model = st.tabs(["Tür Tahmini", "Model Performansı ve Veri Seti"])
+    tab_studio, tab_analytics = st.tabs(["Tahmin Stüdyosu", "Model ve Veri Analizi"])
 
     # -----------------------------------------------------------------------
-    # SEKME 1: İnteraktif Tahmin Arayüzü
+    # SEKME 1: İki Sütunlu Yan Yana Stüdyo Yerleşimi (Sol: Girdi, Sağ: Sonuç)
     # -----------------------------------------------------------------------
-    with tab_predict:
-        st.markdown("#### Hızlı Örnek Seçimi")
-        btn_cols = st.columns(5)
-        with btn_cols[0]:
-            if st.button("Örnek: Setosa", width="stretch"):
-                set_example(metadata["sample_examples"]["setosa"])
-                st.rerun()
-        with btn_cols[1]:
-            if st.button("Örnek: Versicolor", width="stretch"):
-                set_example(metadata["sample_examples"]["versicolor"])
-                st.rerun()
-        with btn_cols[2]:
-            if st.button("Örnek: Virginica", width="stretch"):
-                set_example(metadata["sample_examples"]["virginica"])
-                st.rerun()
-        with btn_cols[3]:
-            if st.button("Hatalı Girdi Testi", width="stretch"):
-                set_example(
-                    {
-                        "sepal length (cm)": "-3.2",
-                        "sepal width (cm)": "abc",
-                        "petal length (cm)": "",
-                        "petal width (cm)": "99.5",
-                    }
-                )
-                st.rerun()
-        with btn_cols[4]:
-            if st.button("Alanları Temizle", width="stretch"):
-                clear_inputs()
-                st.rerun()
+    with tab_studio:
+        left_col, right_col = st.columns([1, 1.15], gap="large")
 
-        st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
+        with left_col:
+            # Hızlı örnek çipleri (2 satırlı kompakt düzen)
+            st.markdown('<div class="section-kicker">Hızlı Test Örnekleri</div>', unsafe_allow_html=True)
+            r1 = st.columns(3)
+            with r1[0]:
+                if st.button("Setosa", width="stretch"):
+                    set_example(metadata["sample_examples"]["setosa"])
+                    st.rerun()
+            with r1[1]:
+                if st.button("Versicolor", width="stretch"):
+                    set_example(metadata["sample_examples"]["versicolor"])
+                    st.rerun()
+            with r1[2]:
+                if st.button("Virginica", width="stretch"):
+                    set_example(metadata["sample_examples"]["virginica"])
+                    st.rerun()
 
-        with st.form("prediction_form", clear_on_submit=False):
-            st.markdown("#### Morfolojik Ölçümler (cm)")
-            col_left, col_right = st.columns(2, gap="large")
-            raw_inputs: dict[str, str] = {}
+            r2 = st.columns(2)
+            with r2[0]:
+                if st.button("Hatalı Girdi Dene", width="stretch"):
+                    set_example(
+                        {
+                            "sepal length (cm)": "-3.2",
+                            "sepal width (cm)": "abc",
+                            "petal length (cm)": "",
+                            "petal width (cm)": "99.5",
+                        }
+                    )
+                    st.rerun()
+            with r2[1]:
+                if st.button("Alanları Temizle", width="stretch"):
+                    clear_inputs()
+                    st.rerun()
 
-            for idx, feat in enumerate(FEATURE_CONFIG):
-                target_col = col_left if idx % 2 == 0 else col_right
-                with target_col:
+            st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
+
+            # Dikey tek sütunlu ferah girdi formu
+            with st.form("prediction_form", clear_on_submit=False):
+                st.markdown('<div class="section-kicker">Çiçek Ölçümleri (cm)</div>', unsafe_allow_html=True)
+                raw_inputs: dict[str, str] = {}
+
+                for feat in FEATURE_CONFIG:
                     raw_val = st.text_input(
-                        label=f"{feat['label']} ({feat['sublabel']}, {feat['unit']})",
+                        label=f"{feat['label']} ({feat['sublabel']})",
                         key=feat["state_key"],
                         placeholder=feat["placeholder"],
                         help=(
                             f"{feat['help']} "
-                            f"Tipik aralık: {feat['dataset_min']} - {feat['dataset_max']} {feat['unit']} "
-                            f"(Kabul edilen sınır: {feat['hard_min']} - {feat['hard_max']} {feat['unit']})."
+                            f"Veri seti aralığı: {feat['dataset_min']}–{feat['dataset_max']} cm "
+                            f"(Kabul edilen sınır: {feat['hard_min']}–{feat['hard_max']} cm)."
                         ),
                     )
-                    st.caption(
-                        f"Veri seti aralığı: `{feat['dataset_min']} – {feat['dataset_max']} {feat['unit']}`"
-                    )
+                    st.caption(f"Tipik aralık: `{feat['dataset_min']} – {feat['dataset_max']} cm`")
                     raw_inputs[feat["key"]] = raw_val
 
-            st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
-            submitted = st.form_submit_button("Türü Tahmin Et", type="primary", width="stretch")
+                st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
+                submitted = st.form_submit_button("Türü Tahmin Et", type="primary", width="stretch")
 
-        if submitted:
-            parsed, errors, warnings = validate_inputs(raw_inputs)
+        # Sağ Sütun: Canlı Sonuç Sahnesi
+        with right_col:
+            st.markdown('<div class="section-kicker">Tahmin Sonucu ve Olasılık Analizi</div>', unsafe_allow_html=True)
 
-            if errors:
+            if submitted:
+                parsed, errors, warnings = validate_inputs(raw_inputs)
+                if errors:
+                    st.session_state["last_result"] = {"errors": errors}
+                else:
+                    input_df = pd.DataFrame([parsed], columns=metadata["feature_names"])
+                    pred_idx = int(model.predict(input_df)[0])
+                    probs = [float(p) for p in model.predict_proba(input_df)[0]]
+                    st.session_state["last_result"] = {
+                        "errors": [],
+                        "warnings": warnings,
+                        "parsed": parsed,
+                        "pred_idx": pred_idx,
+                        "probs": probs,
+                    }
+
+            res = st.session_state.get("last_result")
+
+            if res is None:
+                st.markdown(
+                    '<div class="empty-stage">'
+                    '<div style="font-size:2.3rem; margin-bottom:0.5rem;">🌷</div>'
+                    '<h3>Tahmin İçin Hazır</h3>'
+                    '<p>Soldaki dört ölçüm alanını doldurup <strong>Türü Tahmin Et</strong> butonuna tıkladığınızda '
+                    'sınıf tahmini, güven yüzdesi ve tüm türlere ait olasılık dağılımı burada anlık olarak görüntülenecektir.</p>'
+                    '</div>',
+                    unsafe_allow_html=True,
+                )
+            elif res.get("errors"):
                 st.error(
-                    "**Girdi doğrulama hatası:** Lütfen aşağıdaki alanları kontrol ederek tekrar deneyiniz:\n\n"
-                    + "\n".join(f"- {err}" for err in errors)
+                    "**Girdi doğrulama hatası!** Lütfen aşağıdaki sorunları düzelterek tekrar deneyiniz:\n\n"
+                    + "\n".join(f"- {err}" for err in res["errors"])
                 )
             else:
-                if warnings:
+                if res.get("warnings"):
                     st.warning(
                         "**Aralık Dışı Girdi Uyarısı:**\n\n"
-                        + "\n".join(f"- {w}" for w in warnings)
+                        + "\n".join(f"- {w}" for w in res["warnings"])
                     )
 
-                input_df = pd.DataFrame([parsed], columns=metadata["feature_names"])
-                pred_idx = int(model.predict(input_df)[0])
-                probs = model.predict_proba(input_df)[0]
                 target_names = metadata["target_names"]
-                pred_key = target_names[pred_idx]
+                pred_key = target_names[res["pred_idx"]]
                 pred_info = CLASS_INFO[pred_key]
-                confidence_pct = float(probs[pred_idx]) * 100.0
+                probs = res["probs"]
+                conf_pct = probs[res["pred_idx"]] * 100.0
 
-                st.markdown("#### Tahmin Sonucu")
-
-                res_col1, res_col2 = st.columns([1.15, 1], gap="large")
-
-                with res_col1:
-                    st.markdown(
-                        f"""
-                        <div class="specimen-card" style="border-top: 5px solid {pred_info['color']};">
-                            <div class="specimen-badge" style="background:{pred_info['soft_bg']}; color:{pred_info['color']};">
-                                En Olası Tür
-                            </div>
-                            <div class="specimen-name" style="color:{pred_info['color']};">
-                                {pred_info['display']}
-                            </div>
-                            <div class="specimen-sub">{pred_info['turkish']}</div>
-                            <div class="specimen-conf-pill" style="background:{pred_info['soft_bg']}; color:{pred_info['color']};">
-                                Güven Oranı: %{confidence_pct:.2f}
-                            </div>
-                            <p style="margin-top: 0.9rem; margin-bottom: 0; font-size: 0.92rem; color: #3A473D; line-height: 1.55;">
-                                {pred_info['desc']}
-                            </p>
-                        </div>
-                        """,
-                        unsafe_allow_html=True,
+                bars_html = []
+                for i, cls_key in enumerate(target_names):
+                    pct = probs[i] * 100.0
+                    cinfo = CLASS_INFO[cls_key]
+                    bars_html.append(
+                        f'<div class="prob-row">'
+                        f'<div class="prob-top">'
+                        f'<span>{cinfo["display"]} <span style="color:#8A5A6E; font-weight:400;">({cinfo["turkish"]})</span></span>'
+                        f'<span style="color:{cinfo["color"]};">%{pct:.2f}</span>'
+                        f'</div>'
+                        f'<div class="prob-track">'
+                        f'<div class="prob-fill" style="width:{max(pct, 1.2):.2f}%;"></div>'
+                        f'</div>'
+                        f'</div>'
                     )
 
-                with res_col2:
-                    bars_html = [
-                        '<div class="prob-card">'
-                        '<div class="sidebar-card-title" style="margin-bottom:0.8rem;">Sınıf Olasılık Dağılımı</div>'
-                    ]
-                    for i, cls_key in enumerate(target_names):
-                        pct = float(probs[i]) * 100.0
-                        cinfo = CLASS_INFO[cls_key]
-                        bars_html.append(
-                            f'<div class="prob-row">'
-                            f'<div class="prob-header">'
-                            f'<span>{cinfo["display"]} <span style="color:#6E7C70; font-weight:400;">({cinfo["turkish"]})</span></span>'
-                            f'<span style="color:{cinfo["color"]};">%{pct:.2f}</span>'
-                            f'</div>'
-                            f'<div class="prob-track">'
-                            f'<div class="prob-fill" style="width:{max(pct, 1.0):.2f}%; background:{cinfo["color"]};"></div>'
-                            f'</div>'
-                            f'</div>'
-                        )
-                    bars_html.append("</div>")
-                    st.markdown("".join(bars_html), unsafe_allow_html=True)
+                st.markdown(
+                    f'<div class="stage-card">'
+                    f'<div class="result-header-band">'
+                    f'<div>'
+                    f'<div class="section-kicker" style="margin-bottom:0.2rem;">Tahmin Edilen Sınıf</div>'
+                    f'<div class="result-species">{pred_info["display"]}</div>'
+                    f'<div class="result-tr">{pred_info["turkish"]}</div>'
+                    f'</div>'
+                    f'<div class="conf-circle">'
+                    f'<div class="conf-label">Güven Oranı</div>'
+                    f'<div class="conf-value">%{conf_pct:.2f}</div>'
+                    f'</div>'
+                    f'</div>'
+                    f'<p style="font-size:0.92rem; color:#5A3445; line-height:1.58; margin-bottom:1.25rem;">'
+                    f'{pred_info["desc"]}'
+                    f'</p>'
+                    f'<div class="section-kicker">Tüm Sınıflar İçin Olasılık Dağılımı</div>'
+                    f'{"".join(bars_html)}'
+                    f'</div>',
+                    unsafe_allow_html=True,
+                )
 
-                with st.expander("Girilen Ölçümlerin Veri Seti İstatistikleriyle Karşılaştırması"):
+                st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
+                with st.expander("Girilen Değerler vs. Veri Seti İstatistikleri"):
                     comp_rows = []
                     for feat in FEATURE_CONFIG:
                         fkey = feat["key"]
@@ -718,8 +727,8 @@ def main() -> None:
                         comp_rows.append(
                             {
                                 "Özellik": feat["label"],
-                                "Girilen Değer (cm)": parsed[fkey],
-                                "Veri Seti Ort. (cm)": stats["mean"],
+                                "Girilen (cm)": res["parsed"][fkey],
+                                "Ortalama (cm)": stats["mean"],
                                 "Min (cm)": stats["min"],
                                 "Max (cm)": stats["max"],
                             }
@@ -727,30 +736,20 @@ def main() -> None:
                     st.dataframe(pd.DataFrame(comp_rows), width="stretch", hide_index=True)
 
     # -----------------------------------------------------------------------
-    # SEKME 2: Model Performansı ve Veri Seti Özeti
+    # SEKME 2: Model Performansı ve Veri Seti Analizi
     # -----------------------------------------------------------------------
-    with tab_model:
+    with tab_analytics:
         st.markdown(
-            f"""
-            <div class="kpi-strip">
-                <div class="kpi-box">
-                    <div class="kpi-label">Seçilen Model</div>
-                    <div class="kpi-val">{best_name}</div>
-                </div>
-                <div class="kpi-box">
-                    <div class="kpi-label">Test Doğruluğu (n=30)</div>
-                    <div class="kpi-val">%{best_scores['test_accuracy']*100:.2f}</div>
-                </div>
-                <div class="kpi-box">
-                    <div class="kpi-label">5-Katlı Çapraz Doğrulama</div>
-                    <div class="kpi-val">%{best_scores['cv_mean_accuracy']*100:.2f}</div>
-                </div>
-            </div>
-            """,
+            f'<div class="kpi-grid">'
+            f'<div class="kpi-card"><div class="kpi-k">Seçilen Model</div><div class="kpi-v">{best_name}</div></div>'
+            f'<div class="kpi-card"><div class="kpi-k">Test Doğruluğu</div><div class="kpi-v">%{best_scores["test_accuracy"]*100:.2f}</div></div>'
+            f'<div class="kpi-card"><div class="kpi-k">5-Katlı CV</div><div class="kpi-v">%{best_scores["cv_mean_accuracy"]*100:.2f}</div></div>'
+            f'<div class="kpi-card"><div class="kpi-k">Macro F1</div><div class="kpi-v">%{best_scores["test_macro_f1"]*100:.2f}</div></div>'
+            f'</div>',
             unsafe_allow_html=True,
         )
 
-        st.markdown("#### Model Karşılaştırması")
+        st.markdown("#### Algoritma Karşılaştırması")
         comp_data = []
         for m_name, scores in metadata["model_comparison"].items():
             comp_data.append(
@@ -766,7 +765,7 @@ def main() -> None:
 
         c1, c2 = st.columns(2, gap="large")
         with c1:
-            st.markdown("#### Karmaşıklık Matrisi (Test Seti)")
+            st.markdown("#### Karmaşıklık Matrisi (Test Seti, n=30)")
             labels = [CLASS_INFO[t]["display"] for t in metadata["target_names"]]
             cm_df = pd.DataFrame(
                 metadata["confusion_matrix"],
