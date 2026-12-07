@@ -576,29 +576,33 @@ def init_state(metadata: dict) -> None:
 
 
 INVALID_SCENARIOS = [
+    # 1. Eksik alan: Kullanıcı bir ölçümü girmeyi unutmuş
     {
-        "sepal length (cm)": "-3.2",
-        "sepal width (cm)": "abc",
+        "sepal length (cm)": "5.8",
+        "sepal width (cm)": "2.9",
         "petal length (cm)": "",
-        "petal width (cm)": "99.5",
+        "petal width (cm)": "1.3",
     },
+    # 2. Birim hatası: cm yerine mm yazılmış (örn. 5.1 cm yerine 51)
     {
-        "sepal length (cm)": "",
-        "sepal width (cm)": "",
-        "petal length (cm)": "",
-        "petal width (cm)": "",
+        "sepal length (cm)": "51",
+        "sepal width (cm)": "3.4",
+        "petal length (cm)": "1.5",
+        "petal width (cm)": "0.2",
     },
+    # 3. Yazım / format hatası: Sayının yanına birim metni ("cm") yazılmış
     {
-        "sepal length (cm)": "0",
-        "sepal width (cm)": "25.4",
-        "petal length (cm)": "-1.5",
-        "petal width (cm)": "0.01",
+        "sepal length (cm)": "6.3",
+        "sepal width (cm)": "3.0 cm",
+        "petal length (cm)": "5.2",
+        "petal width (cm)": "2.0",
     },
+    # 4. Negatif / sıfır değer hatası: Ölçüm sıfır veya eksi girilmiş
     {
-        "sepal length (cm)": "beş",
-        "sepal width (cm)": "3..4",
-        "petal length (cm)": "??",
-        "petal width (cm)": "-0.4",
+        "sepal length (cm)": "5.1",
+        "sepal width (cm)": "3.5",
+        "petal length (cm)": "1.4",
+        "petal width (cm)": "-0.2",
     },
 ]
 
